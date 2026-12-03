@@ -158,6 +158,43 @@ func TestNewFields(t *testing.T) {
 	}
 }
 
+func TestNewName(t *testing.T) {
+	tests := []struct {
+		name     string
+		cfgName  string
+		wantName any // nil means the logger key must be absent
+	}{
+		{name: "name is added", cfgName: "api", wantName: "api"},
+		{name: "empty name adds nothing", cfgName: "", wantName: nil},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "app.log")
+			l, err := rabbitlog.New(rabbitlog.Config{Output: path, Name: tt.cfgName})
+			if err != nil {
+				t.Fatalf("New() error = %v", err)
+			}
+			l.Info("named")
+			if err := l.Sync(); err != nil {
+				t.Fatalf("Sync() error = %v", err)
+			}
+
+			b, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatalf("ReadFile(%q) error = %v", path, err)
+			}
+			var entry map[string]any
+			if err := json.Unmarshal(bytes.TrimSpace(b), &entry); err != nil {
+				t.Fatalf("Unmarshal(%q) error = %v", b, err)
+			}
+			if got := entry["logger"]; got != tt.wantName {
+				t.Errorf("entry[\"logger\"] = %v; want %v", got, tt.wantName)
+			}
+		})
+	}
+}
+
 func TestNewSugared(t *testing.T) {
 	s, err := rabbitlog.NewSugared(rabbitlog.Config{})
 	if err != nil {

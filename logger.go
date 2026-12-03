@@ -26,6 +26,9 @@ type Config struct {
 	Output string
 	// Fields are attached to every log entry, e.g. {"service": "api"}.
 	Fields map[string]any
+	// Name is added to every entry as the logger name, e.g. "api". Empty adds
+	// no name.
+	Name string
 }
 
 // New builds a *zap.Logger writing to stderr.
@@ -63,7 +66,14 @@ func New(cfg Config) (*zap.Logger, error) {
 	}
 	zcfg.InitialFields = cfg.Fields
 
-	return zcfg.Build()
+	l, err := zcfg.Build()
+	if err != nil {
+		return nil, err
+	}
+	if cfg.Name != "" {
+		l = l.Named(cfg.Name)
+	}
+	return l, nil
 }
 
 // NewSugared is like New but returns the more convenient (slower)
