@@ -12,7 +12,7 @@ import "github.com/angshumukherjee100/rabbitlog/v2"
 
 ```go
 log, err := rabbitlog.New(
-    rabbitlog.WithLevel("info"),
+    rabbitlog.WithLevel(zapcore.InfoLevel),
     rabbitlog.WithOutput("stdout"),
 )
 if err != nil {
@@ -25,9 +25,9 @@ log.Info("started", zap.String("addr", ":8080"))
 
 Options are applied in order, so later ones override earlier ones.
 
-- `WithLevel`: `debug`, `info` (default), `warn` or `error`.
+- `WithLevel(zapcore.Level)`: defaults to `zapcore.InfoLevel`.
 - `WithDevelopment`: zap development mode; console output unless a format is set.
-- `WithFormat`: `json` or `console`. Defaults to `console` in development, else `json`.
+- `WithFormat(Format)`: `rabbitlog.JSON` or `rabbitlog.Console`. Defaults to `Console` in development, else `JSON`.
 - `WithOutput`: `stdout`, `stderr` (default) or a file path.
 - `WithContext` / `FromContext` carry a logger (e.g. with a request ID) through a `context.Context`. `FromContext` returns a no-op logger if none is set.
 - `L()` / `S()` return the global logger (no-op until `ReplaceGlobals(l)` is called, which returns a restore func).

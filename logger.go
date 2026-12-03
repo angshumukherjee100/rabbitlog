@@ -9,10 +9,20 @@ import (
 	"go.uber.org/zap/zapcore"
 )
 
-// options holds the settings collected from Option values.
+// Format is the encoding of log output.
+type Format string
+
+// Supported output formats.
+const (
+	JSON    Format = "json"
+	Console Format = "console"
+)
+
+// options holds the settings collected from Option values. The zero value is
+// the default configuration: info level, stderr, production mode.
 type options struct {
-	level       string
-	format      string
+	level       zapcore.Level // zero value is zapcore.InfoLevel
+	format      Format
 	output      string
 	development bool
 }
@@ -20,25 +30,20 @@ type options struct {
 // Option configures a logger built by New or NewSugared.
 type Option func(*options) error
 
-// WithLevel sets the minimum level to log: "debug", "info", "warn" or "error".
-// The default is "info".
-func WithLevel(level string) Option {
+// WithLevel sets the minimum level to log. The default is zapcore.InfoLevel.
+func WithLevel(level zapcore.Level) Option {
 	return func(o *options) error {
-		var l zapcore.Level
-		if err := l.UnmarshalText([]byte(level)); err != nil {
-			return fmt.Errorf("rabbitlog: invalid level %q: %w", level, err)
-		}
 		o.level = level
 		return nil
 	}
 }
 
-// WithFormat sets the output encoding: "json" or "console". By default it is
-// console in development mode and json otherwise.
-func WithFormat(format string) Option {
+// WithFormat sets the output encoding. By default it is Console in
+// development mode and JSON otherwise.
+func WithFormat(format Format) Option {
 	return func(o *options) error {
-		if format != "json" && format != "console" {
-			return fmt.Errorf("rabbitlog: invalid format %q: want \"json\" or \"console\"", format)
+		if format != JSON && format != Console {
+			return fmt.Errorf("rabbitlog: invalid format %q: want %q or %q", format, JSON, Console)
 		}
 		o.format = format
 		return nil
@@ -72,28 +77,21 @@ func New(opts ...Option) (*zap.Logger, error) {
 		}
 	}
 
-	level := zapcore.InfoLevel
-	if o.level != "" {
-		if err := level.UnmarshalText([]byte(o.level)); err != nil {
-			return nil, fmt.Errorf("rabbitlog: invalid level %q: %w", o.level, err)
-		}
-	}
-
 	var zcfg zap.Config
 	if o.development {
 		zcfg = zap.NewDevelopmentConfig()
 	} else {
 		zcfg = zap.NewProductionConfig()
 	}
-	zcfg.Level = zap.NewAtomicLevelAt(level)
+	zcfg.Level = zap.NewAtomicLevelAt(o.level)
 
 	switch o.format {
 	case "":
 		// Keep the encoding chosen by development mode.
-	case "json":
+	case JSON:
 		zcfg.Encoding = "json"
 		zcfg.EncoderConfig = zap.NewProductionEncoderConfig()
-	case "console":
+	case Console:
 		zcfg.Encoding = "console"
 		zcfg.EncoderConfig = zap.NewDevelopmentEncoderConfig()
 	}

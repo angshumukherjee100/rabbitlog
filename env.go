@@ -1,6 +1,11 @@
 package rabbitlog
 
-import "os"
+import (
+	"fmt"
+	"os"
+
+	"go.uber.org/zap/zapcore"
+)
 
 // Environment variables read by WithEnv.
 const (
@@ -15,19 +20,19 @@ const (
 func WithEnv() Option {
 	return func(o *options) error {
 		if v := os.Getenv(EnvLevel); v != "" {
-			if err := WithLevel(v)(o); err != nil {
-				return err
+			var l zapcore.Level
+			if err := l.UnmarshalText([]byte(v)); err != nil {
+				return fmt.Errorf("rabbitlog: invalid %s %q: %w", EnvLevel, v, err)
 			}
+			o.level = l
 		}
 		if v := os.Getenv(EnvFormat); v != "" {
-			if err := WithFormat(v)(o); err != nil {
-				return err
+			if err := WithFormat(Format(v))(o); err != nil {
+				return fmt.Errorf("%s: %w", EnvFormat, err)
 			}
 		}
 		if v := os.Getenv(EnvOutput); v != "" {
-			if err := WithOutput(v)(o); err != nil {
-				return err
-			}
+			o.output = v
 		}
 		return nil
 	}

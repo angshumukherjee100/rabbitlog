@@ -49,12 +49,12 @@ func TestWithEnv(t *testing.T) {
 func TestWithEnvUnsetKeepsEarlierOptions(t *testing.T) {
 	clearEnv(t)
 
-	l, err := rabbitlog.New(rabbitlog.WithLevel("error"), rabbitlog.WithEnv())
+	l, err := rabbitlog.New(rabbitlog.WithLevel(zapcore.ErrorLevel), rabbitlog.WithEnv())
 	if err != nil {
 		t.Fatalf("New() error = %v", err)
 	}
 	if l.Core().Enabled(zapcore.WarnLevel) {
-		t.Error("warn enabled; want unset env to leave WithLevel(\"error\") in place")
+		t.Error("warn enabled; want unset env to leave WithLevel(ErrorLevel) in place")
 	}
 }
 

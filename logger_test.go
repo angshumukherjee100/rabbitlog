@@ -29,7 +29,7 @@ func TestNewLevels(t *testing.T) {
 		},
 		{
 			name: "debug enables everything",
-			opts: []rabbitlog.Option{rabbitlog.WithLevel("debug")},
+			opts: []rabbitlog.Option{rabbitlog.WithLevel(zapcore.DebugLevel)},
 			wantEnabled: map[zapcore.Level]bool{
 				zapcore.DebugLevel: true,
 				zapcore.InfoLevel:  true,
@@ -37,7 +37,7 @@ func TestNewLevels(t *testing.T) {
 		},
 		{
 			name: "error suppresses warn",
-			opts: []rabbitlog.Option{rabbitlog.WithLevel("error"), rabbitlog.WithDevelopment(true)},
+			opts: []rabbitlog.Option{rabbitlog.WithLevel(zapcore.ErrorLevel), rabbitlog.WithDevelopment(true)},
 			wantEnabled: map[zapcore.Level]bool{
 				zapcore.WarnLevel:  false,
 				zapcore.ErrorLevel: true,
@@ -45,7 +45,7 @@ func TestNewLevels(t *testing.T) {
 		},
 		{
 			name: "later option wins",
-			opts: []rabbitlog.Option{rabbitlog.WithLevel("debug"), rabbitlog.WithLevel("error")},
+			opts: []rabbitlog.Option{rabbitlog.WithLevel(zapcore.DebugLevel), rabbitlog.WithLevel(zapcore.ErrorLevel)},
 			wantEnabled: map[zapcore.Level]bool{
 				zapcore.DebugLevel: false,
 				zapcore.ErrorLevel: true,
@@ -68,21 +68,11 @@ func TestNewLevels(t *testing.T) {
 	}
 }
 
-func TestNewInvalidOptions(t *testing.T) {
-	tests := []struct {
-		name string
-		opt  rabbitlog.Option
-	}{
-		{name: "invalid level", opt: rabbitlog.WithLevel("loud")},
-		{name: "invalid format", opt: rabbitlog.WithFormat("xml")},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if _, err := rabbitlog.New(tt.opt); err == nil {
-				t.Error("New() error = nil; want error")
-			}
-		})
+// An invalid level can no longer be expressed (WithLevel takes a
+// zapcore.Level), but an arbitrary Format value still can.
+func TestNewInvalidFormat(t *testing.T) {
+	if _, err := rabbitlog.New(rabbitlog.WithFormat(rabbitlog.Format("xml"))); err == nil {
+		t.Error("New(WithFormat(\"xml\")) error = nil; want error")
 	}
 }
 
@@ -114,8 +104,8 @@ func TestNewFormat(t *testing.T) {
 	}{
 		{name: "default is json", wantJSON: true},
 		{name: "development defaults to console", opts: []rabbitlog.Option{rabbitlog.WithDevelopment(true)}, wantJSON: false},
-		{name: "json overrides development", opts: []rabbitlog.Option{rabbitlog.WithDevelopment(true), rabbitlog.WithFormat("json")}, wantJSON: true},
-		{name: "console overrides production", opts: []rabbitlog.Option{rabbitlog.WithFormat("console")}, wantJSON: false},
+		{name: "json overrides development", opts: []rabbitlog.Option{rabbitlog.WithDevelopment(true), rabbitlog.WithFormat(rabbitlog.JSON)}, wantJSON: true},
+		{name: "console overrides production", opts: []rabbitlog.Option{rabbitlog.WithFormat(rabbitlog.Console)}, wantJSON: false},
 	}
 
 	for _, tt := range tests {
@@ -153,7 +143,7 @@ func TestNewSugared(t *testing.T) {
 }
 
 func ExampleNew() {
-	log, err := rabbitlog.New(rabbitlog.WithLevel("debug"), rabbitlog.WithDevelopment(true))
+	log, err := rabbitlog.New(rabbitlog.WithLevel(zapcore.DebugLevel), rabbitlog.WithDevelopment(true))
 	if err != nil {
 		panic(err)
 	}
