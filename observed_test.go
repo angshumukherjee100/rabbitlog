@@ -32,11 +32,11 @@ func TestNewObserved(t *testing.T) {
 	}
 }
 
-// TestContextLoggerFields checks that fields added before WithContext show up
+// TestContextLoggerFields checks that fields added before NewContext show up
 // on entries logged through FromContext.
 func TestContextLoggerFields(t *testing.T) {
 	l, logs := rabbitlog.NewObserved(zapcore.DebugLevel)
-	ctx := rabbitlog.WithContext(context.Background(), l.With(zap.String("request_id", "abc")))
+	ctx := rabbitlog.NewContext(context.Background(), l.With(zap.String("request_id", "abc")))
 
 	rabbitlog.FromContext(ctx).Info("handled")
 

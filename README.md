@@ -29,7 +29,7 @@ Options are applied in order, so later ones override earlier ones.
 - `WithDevelopment`: zap development mode; console output unless a format is set.
 - `WithFormat(Format)`: `rabbitlog.JSON` or `rabbitlog.Console`. Defaults to `Console` in development, else `JSON`.
 - `WithOutput`: `stdout`, `stderr` (default) or a file path.
-- `WithContext` / `FromContext` carry a logger (e.g. with a request ID) through a `context.Context`. `FromContext` returns a no-op logger if none is set.
+- `NewContext` / `FromContext` carry a logger (e.g. with a request ID) through a `context.Context`. `FromContext` falls back to the global logger `L()` if none is set.
 - `L()` / `S()` return the global logger (no-op until `ReplaceGlobals(l)` is called, which returns a restore func).
 - `WithEnv()` applies `LOG_LEVEL`, `LOG_FORMAT` and `LOG_OUTPUT`. Unset variables are ignored, so put it before any explicit overrides.
 - `NewObserved(level)` returns a logger and its recorded entries, for asserting on logs in tests.
