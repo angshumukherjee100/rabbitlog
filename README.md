@@ -17,6 +17,7 @@ log.Info("started", zap.String("addr", ":8080"))
 - `Config.Format`: `json` or `console`. Defaults to `console` in development, else `json`.
 - `Config.Output`: `stdout`, `stderr` (default) or a file path.
 - `WithContext` / `FromContext` carry a logger (e.g. with a request ID) through a `context.Context`. `FromContext` returns a no-op logger if none is set.
+- `L()` / `S()` return the global logger (no-op until `ReplaceGlobals(l)` is called, which returns a restore func).
 - `NewSugared` returns a `*zap.SugaredLogger` instead.
 
 ## Test
