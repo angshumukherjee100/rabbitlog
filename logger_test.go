@@ -1,6 +1,8 @@
 package rabbitlog_test
 
 import (
+	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -82,6 +84,48 @@ func TestNewOutputFile(t *testing.T) {
 	}
 	if !strings.Contains(string(b), "hello file") {
 		t.Errorf("log file = %q; want it to contain %q", b, "hello file")
+	}
+}
+
+func TestNewFormat(t *testing.T) {
+	tests := []struct {
+		name     string
+		cfg      rabbitlog.Config
+		wantJSON bool
+	}{
+		{name: "default is json", cfg: rabbitlog.Config{}, wantJSON: true},
+		{name: "development defaults to console", cfg: rabbitlog.Config{Development: true}, wantJSON: false},
+		{name: "json overrides development", cfg: rabbitlog.Config{Development: true, Format: "json"}, wantJSON: true},
+		{name: "console overrides production", cfg: rabbitlog.Config{Format: "console"}, wantJSON: false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := tt.cfg
+			cfg.Output = filepath.Join(t.TempDir(), "app.log")
+			l, err := rabbitlog.New(cfg)
+			if err != nil {
+				t.Fatalf("New(%+v) error = %v", cfg, err)
+			}
+			l.Info("hello format")
+			if err := l.Sync(); err != nil {
+				t.Fatalf("Sync() error = %v", err)
+			}
+
+			b, err := os.ReadFile(cfg.Output)
+			if err != nil {
+				t.Fatalf("ReadFile(%q) error = %v", cfg.Output, err)
+			}
+			if got := json.Valid(bytes.TrimSpace(b)); got != tt.wantJSON {
+				t.Errorf("New(%+v) output %q: valid JSON = %v; want %v", tt.cfg, b, got, tt.wantJSON)
+			}
+		})
+	}
+}
+
+func TestNewInvalidFormat(t *testing.T) {
+	if _, err := rabbitlog.New(rabbitlog.Config{Format: "xml"}); err == nil {
+		t.Error("New(Format: \"xml\") error = nil; want error")
 	}
 }
 
