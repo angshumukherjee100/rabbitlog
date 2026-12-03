@@ -129,6 +129,35 @@ func TestNewInvalidFormat(t *testing.T) {
 	}
 }
 
+func TestNewFields(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "app.log")
+	l, err := rabbitlog.New(rabbitlog.Config{
+		Output: path,
+		Fields: map[string]any{"service": "api", "version": "1.2.3"},
+	})
+	if err != nil {
+		t.Fatalf("New() error = %v", err)
+	}
+	l.Info("with fields")
+	if err := l.Sync(); err != nil {
+		t.Fatalf("Sync() error = %v", err)
+	}
+
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("ReadFile(%q) error = %v", path, err)
+	}
+	var entry map[string]any
+	if err := json.Unmarshal(bytes.TrimSpace(b), &entry); err != nil {
+		t.Fatalf("Unmarshal(%q) error = %v", b, err)
+	}
+	for k, want := range map[string]string{"service": "api", "version": "1.2.3"} {
+		if got := entry[k]; got != want {
+			t.Errorf("entry[%q] = %v; want %q", k, got, want)
+		}
+	}
+}
+
 func TestNewSugared(t *testing.T) {
 	s, err := rabbitlog.NewSugared(rabbitlog.Config{})
 	if err != nil {

@@ -24,6 +24,8 @@ type Config struct {
 	// Output is where logs are written: "stdout", "stderr" or a file path.
 	// Empty defaults to "stderr".
 	Output string
+	// Fields are attached to every log entry, e.g. {"service": "api"}.
+	Fields map[string]any
 }
 
 // New builds a *zap.Logger writing to stderr.
@@ -59,6 +61,7 @@ func New(cfg Config) (*zap.Logger, error) {
 	if cfg.Output != "" {
 		zcfg.OutputPaths = []string{cfg.Output}
 	}
+	zcfg.InitialFields = cfg.Fields
 
 	return zcfg.Build()
 }
