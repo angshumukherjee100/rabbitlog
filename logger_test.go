@@ -10,7 +10,7 @@ import (
 
 	"go.uber.org/zap/zapcore"
 
-	"github.com/angshumukherjee100/rabbitlog"
+	"github.com/angshumukherjee100/rabbitlog/v2"
 )
 
 func TestNewLevels(t *testing.T) {

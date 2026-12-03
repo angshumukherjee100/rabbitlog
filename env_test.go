@@ -3,7 +3,7 @@ package rabbitlog_test
 import (
 	"testing"
 
-	"github.com/angshumukherjee100/rabbitlog"
+	"github.com/angshumukherjee100/rabbitlog/v2"
 )
 
 func TestConfigFromEnv(t *testing.T) {

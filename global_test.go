@@ -5,7 +5,7 @@ import (
 
 	"go.uber.org/zap"
 
-	"github.com/angshumukherjee100/rabbitlog"
+	"github.com/angshumukherjee100/rabbitlog/v2"
 )
 
 func TestReplaceGlobals(t *testing.T) {

@@ -1,4 +1,4 @@
-module github.com/angshumukherjee100/rabbitlog
+module github.com/angshumukherjee100/rabbitlog/v2
 
 go 1.22
 

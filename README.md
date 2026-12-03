@@ -2,6 +2,14 @@
 
 A small wrapper around [uber-go/zap](https://github.com/uber-go/zap).
 
+```sh
+go get github.com/angshumukherjee100/rabbitlog/v2
+```
+
+```go
+import "github.com/angshumukherjee100/rabbitlog/v2"
+```
+
 ```go
 log, err := rabbitlog.New(rabbitlog.Config{Level: "info"})
 if err != nil {
