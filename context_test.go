@@ -5,8 +5,10 @@ import (
 	"testing"
 
 	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
 
 	"github.com/angshumukherjee100/rabbitlog/v2"
+	"github.com/angshumukherjee100/rabbitlog/v2/rabbitlogtest"
 )
 
 func TestFromContext(t *testing.T) {
@@ -30,6 +32,23 @@ func TestFromContext(t *testing.T) {
 				t.Errorf("FromContext() = %p; want %p", got, tt.want)
 			}
 		})
+	}
+}
+
+// TestContextLoggerFields checks that fields added before NewContext show up
+// on entries logged through FromContext.
+func TestContextLoggerFields(t *testing.T) {
+	l, logs := rabbitlogtest.NewObserved(zapcore.DebugLevel)
+	ctx := rabbitlog.NewContext(context.Background(), l.With(zap.String("request_id", "abc")))
+
+	rabbitlog.FromContext(ctx).Info("handled")
+
+	entries := logs.All()
+	if len(entries) != 1 {
+		t.Fatalf("len(logs.All()) = %d; want 1", len(entries))
+	}
+	if got := entries[0].ContextMap()["request_id"]; got != "abc" {
+		t.Errorf("entry field request_id = %v; want %q", got, "abc")
 	}
 }
 

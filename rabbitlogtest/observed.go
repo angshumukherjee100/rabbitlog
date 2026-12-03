@@ -1,4 +1,6 @@
-package rabbitlog
+// Package rabbitlogtest provides helpers for testing code that logs with
+// rabbitlog. It is kept separate so production binaries do not link it.
+package rabbitlogtest
 
 import (
 	"go.uber.org/zap"

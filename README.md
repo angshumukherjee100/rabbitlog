@@ -32,7 +32,7 @@ Options are applied in order, so later ones override earlier ones.
 - `NewContext` / `FromContext` carry a logger (e.g. with a request ID) through a `context.Context`. `FromContext` falls back to the global logger `L()` if none is set.
 - `L()` / `S()` return the global logger (no-op until `ReplaceGlobals(l)` is called, which returns a restore func).
 - `WithEnv()` applies `LOG_LEVEL`, `LOG_FORMAT` and `LOG_OUTPUT`. Unset variables are ignored, so put it before any explicit overrides.
-- `NewObserved(level)` returns a logger and its recorded entries, for asserting on logs in tests.
+- `rabbitlogtest.NewObserved(level)` (subpackage `.../v2/rabbitlogtest`) returns a logger and its recorded entries, for asserting on logs in tests.
 - `NewSugared` returns a `*zap.SugaredLogger` instead.
 
 ## Test
