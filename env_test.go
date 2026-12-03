@@ -1,6 +1,7 @@
 package rabbitlog_test
 
 import (
+	"reflect"
 	"testing"
 
 	"github.com/angshumukherjee100/rabbitlog"
@@ -43,7 +44,8 @@ func TestConfigFromEnv(t *testing.T) {
 				t.Setenv(k, v)
 			}
 
-			if got := rabbitlog.ConfigFromEnv(); got != tt.want {
+			// Config holds a map, so it is not comparable with ==.
+			if got := rabbitlog.ConfigFromEnv(); !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("ConfigFromEnv() = %+v; want %+v", got, tt.want)
 			}
 		})
