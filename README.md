@@ -16,6 +16,7 @@ log.Info("started", zap.String("addr", ":8080"))
 - `Config.Development`: zap development mode; console output unless `Format` is set.
 - `Config.Format`: `json` or `console`. Defaults to `console` in development, else `json`.
 - `Config.Output`: `stdout`, `stderr` (default) or a file path.
+- `WithContext` / `FromContext` carry a logger (e.g. with a request ID) through a `context.Context`. `FromContext` returns a no-op logger if none is set.
 - `NewSugared` returns a `*zap.SugaredLogger` instead.
 
 ## Test
