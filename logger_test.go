@@ -1,6 +1,9 @@
 package rabbitlog_test
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"go.uber.org/zap/zapcore"
@@ -59,6 +62,26 @@ func TestNewLevels(t *testing.T) {
 func TestNewInvalidLevel(t *testing.T) {
 	if _, err := rabbitlog.New(rabbitlog.Config{Level: "loud"}); err == nil {
 		t.Error("New(Level: \"loud\") error = nil; want error")
+	}
+}
+
+func TestNewOutputFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "app.log")
+	l, err := rabbitlog.New(rabbitlog.Config{Output: path})
+	if err != nil {
+		t.Fatalf("New(Output: %q) error = %v", path, err)
+	}
+	l.Info("hello file")
+	if err := l.Sync(); err != nil {
+		t.Fatalf("Sync() error = %v", err)
+	}
+
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("ReadFile(%q) error = %v", path, err)
+	}
+	if !strings.Contains(string(b), "hello file") {
+		t.Errorf("log file = %q; want it to contain %q", b, "hello file")
 	}
 }
 

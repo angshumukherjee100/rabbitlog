@@ -17,6 +17,9 @@ type Config struct {
 	// Development switches to human-readable console output with stack traces
 	// on warnings. When false, output is JSON (production).
 	Development bool
+	// Output is where logs are written: "stdout", "stderr" or a file path.
+	// Empty defaults to "stderr".
+	Output string
 }
 
 // New builds a *zap.Logger writing to stderr.
@@ -35,6 +38,9 @@ func New(cfg Config) (*zap.Logger, error) {
 		zcfg = zap.NewProductionConfig()
 	}
 	zcfg.Level = zap.NewAtomicLevelAt(level)
+	if cfg.Output != "" {
+		zcfg.OutputPaths = []string{cfg.Output}
+	}
 
 	return zcfg.Build()
 }
