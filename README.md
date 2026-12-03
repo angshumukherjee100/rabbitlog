@@ -11,7 +11,10 @@ import "github.com/angshumukherjee100/rabbitlog/v2"
 ```
 
 ```go
-log, err := rabbitlog.New(rabbitlog.Config{Level: "info"})
+log, err := rabbitlog.New(
+    rabbitlog.WithLevel("info"),
+    rabbitlog.WithOutput("stdout"),
+)
 if err != nil {
     return err
 }
@@ -20,13 +23,15 @@ defer log.Sync()
 log.Info("started", zap.String("addr", ":8080"))
 ```
 
-- `Config.Level`: `debug`, `info` (default), `warn` or `error`.
-- `Config.Development`: zap development mode; console output unless `Format` is set.
-- `Config.Format`: `json` or `console`. Defaults to `console` in development, else `json`.
-- `Config.Output`: `stdout`, `stderr` (default) or a file path.
+Options are applied in order, so later ones override earlier ones.
+
+- `WithLevel`: `debug`, `info` (default), `warn` or `error`.
+- `WithDevelopment`: zap development mode; console output unless a format is set.
+- `WithFormat`: `json` or `console`. Defaults to `console` in development, else `json`.
+- `WithOutput`: `stdout`, `stderr` (default) or a file path.
 - `WithContext` / `FromContext` carry a logger (e.g. with a request ID) through a `context.Context`. `FromContext` returns a no-op logger if none is set.
 - `L()` / `S()` return the global logger (no-op until `ReplaceGlobals(l)` is called, which returns a restore func).
-- `ConfigFromEnv()` reads `LOG_LEVEL`, `LOG_FORMAT` and `LOG_OUTPUT`. Unset values fall back to the defaults above.
+- `WithEnv()` applies `LOG_LEVEL`, `LOG_FORMAT` and `LOG_OUTPUT`. Unset variables are ignored, so put it before any explicit overrides.
 - `NewObserved(level)` returns a logger and its recorded entries, for asserting on logs in tests.
 - `NewSugared` returns a `*zap.SugaredLogger` instead.
 
