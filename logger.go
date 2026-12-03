@@ -14,9 +14,16 @@ type Config struct {
 	// Level is the minimum level to log: "debug", "info", "warn" or "error".
 	// Empty defaults to "info".
 	Level string
-	// Development switches to human-readable console output with stack traces
-	// on warnings. When false, output is JSON (production).
+	// Development enables zap's development mode (stack traces on warnings,
+	// panics on DPanic) and, unless Format is set, console output. When false,
+	// output is JSON (production).
 	Development bool
+	// Format is the output encoding: "json" or "console". Empty picks console
+	// when Development is true and json otherwise.
+	Format string
+	// Output is where logs are written: "stdout", "stderr" or a file path.
+	// Empty defaults to "stderr".
+	Output string
 }
 
 // New builds a *zap.Logger writing to stderr.
@@ -35,6 +42,23 @@ func New(cfg Config) (*zap.Logger, error) {
 		zcfg = zap.NewProductionConfig()
 	}
 	zcfg.Level = zap.NewAtomicLevelAt(level)
+
+	switch cfg.Format {
+	case "":
+		// Keep the encoding chosen by Development.
+	case "json":
+		zcfg.Encoding = "json"
+		zcfg.EncoderConfig = zap.NewProductionEncoderConfig()
+	case "console":
+		zcfg.Encoding = "console"
+		zcfg.EncoderConfig = zap.NewDevelopmentEncoderConfig()
+	default:
+		return nil, fmt.Errorf("rabbitlog: invalid format %q: want \"json\" or \"console\"", cfg.Format)
+	}
+
+	if cfg.Output != "" {
+		zcfg.OutputPaths = []string{cfg.Output}
+	}
 
 	return zcfg.Build()
 }
