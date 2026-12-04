@@ -1,7 +1,11 @@
-.PHONY: test vet fmt
+.PHONY: test cover vet fmt
 
 test:
 	go test ./...
+
+# Runs the tests with a per-package coverage summary.
+cover:
+	go test -cover ./...
 
 vet:
 	go vet ./...
