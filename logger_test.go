@@ -195,6 +195,43 @@ func TestNewName(t *testing.T) {
 	}
 }
 
+func TestNewDisableStacktrace(t *testing.T) {
+	tests := []struct {
+		name           string
+		disable        bool
+		wantStacktrace bool
+	}{
+		{name: "stacktrace on by default", disable: false, wantStacktrace: true},
+		{name: "stacktrace disabled", disable: true, wantStacktrace: false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "app.log")
+			l, err := rabbitlog.New(rabbitlog.Config{Output: path, DisableStacktrace: tt.disable})
+			if err != nil {
+				t.Fatalf("New() error = %v", err)
+			}
+			l.Error("boom")
+			if err := l.Sync(); err != nil {
+				t.Fatalf("Sync() error = %v", err)
+			}
+
+			b, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatalf("ReadFile(%q) error = %v", path, err)
+			}
+			var entry map[string]any
+			if err := json.Unmarshal(bytes.TrimSpace(b), &entry); err != nil {
+				t.Fatalf("Unmarshal(%q) error = %v", b, err)
+			}
+			if _, got := entry["stacktrace"]; got != tt.wantStacktrace {
+				t.Errorf("entry has stacktrace = %v; want %v", got, tt.wantStacktrace)
+			}
+		})
+	}
+}
+
 func TestNewSugared(t *testing.T) {
 	s, err := rabbitlog.NewSugared(rabbitlog.Config{})
 	if err != nil {

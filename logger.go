@@ -29,6 +29,10 @@ type Config struct {
 	// Name is added to every entry as the logger name, e.g. "api". Empty adds
 	// no name.
 	Name string
+	// DisableStacktrace turns off stack traces on error entries. By default
+	// zap attaches them at error level and above (warn and above in
+	// Development mode).
+	DisableStacktrace bool
 }
 
 // New builds a *zap.Logger writing to stderr.
@@ -65,6 +69,9 @@ func New(cfg Config) (*zap.Logger, error) {
 		zcfg.OutputPaths = []string{cfg.Output}
 	}
 	zcfg.InitialFields = cfg.Fields
+	if cfg.DisableStacktrace {
+		zcfg.DisableStacktrace = true
+	}
 
 	l, err := zcfg.Build()
 	if err != nil {
