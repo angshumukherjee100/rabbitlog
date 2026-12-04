@@ -25,6 +25,23 @@ log.Info("started", zap.String("addr", ":8080"))
 - `NewObserved(level)` returns a logger and its recorded entries, for asserting on logs in tests.
 - `NewSugared` returns a `*zap.SugaredLogger` instead.
 
+## Example: a named service logger
+
+```go
+log, err := rabbitlog.New(rabbitlog.Config{
+    Level:  "debug",
+    Output: "stdout",
+    Name:   "api",
+    Fields: map[string]any{"service": "orders", "version": "1.4.0"},
+})
+if err != nil {
+    return err
+}
+defer log.Sync()
+
+log.Info("listening") // {"level":"info",...,"logger":"api","msg":"listening","service":"orders","version":"1.4.0"}
+```
+
 ## Test
 
 ```sh
