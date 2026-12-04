@@ -1,4 +1,11 @@
-.PHONY: test cover vet fmt
+.PHONY: build check test cover vet fmt
+
+# Compiles every package without running tests.
+build:
+	go build ./...
+
+# Runs the checks to pass before committing: formatting, vet, then tests.
+check: fmt vet test
 
 test:
 	go test ./...
